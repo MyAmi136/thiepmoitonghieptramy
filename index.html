@@ -1,0 +1,1320 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Phạm Nguyễn Trà My — Luxury Graduation E-Magazine 🎓</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+  <!-- Thêm thư viện Supabase -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  
+  <style>
+    :root {
+      --bg-dark: #180605;
+      --bg-card: rgba(45, 7, 13, 0.92);
+      --crimson: #710A14;
+      --rustic-red: #8F3C45;
+      --dusty-rose: #B18582;
+      --rose-gold: #f4c2c2;
+      --text-main: #fff5f6;
+      --text-muted: #dcc0c4;
+      --border-color: rgba(177, 133, 130, 0.28);
+      --border-gold: rgba(244, 194, 194, 0.35);
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background: var(--bg-dark);
+      background-image: 
+        radial-gradient(circle at 15% 20%, rgba(143, 60, 69, 0.3) 0%, transparent 45%),
+        radial-gradient(circle at 85% 80%, rgba(113, 10, 20, 0.35) 0%, transparent 45%);
+      color: var(--text-main);
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      min-height: 100vh;
+      overflow-x: hidden;
+      padding: 40px 15px;
+      position: relative;
+    }
+
+    /* MÀN HÌNH CHÀO */
+    #welcome-curtain {
+      position: fixed; inset: 0;
+      background: radial-gradient(circle at center, #3F070B 0%, #180605 100%);
+      z-index: 99999;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      color: var(--text-main); text-align: center; padding: 20px;
+      transition: opacity 0.85s cubic-bezier(0.4, 0, 0.2, 1), transform 0.85s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    #welcome-curtain.opened {
+      opacity: 0; pointer-events: none; transform: scale(1.06);
+    }
+    .curtain-badge {
+      font-size: 0.78rem; letter-spacing: 4px; color: var(--rose-gold);
+      margin-bottom: 18px; text-transform: uppercase; font-weight: 700;
+      padding: 7px 22px; border: 1px solid var(--border-gold);
+      border-radius: 30px; background: rgba(255,255,255,0.04);
+      box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+    }
+    .curtain-title {
+      font-family: 'Cormorant Garamond', serif; font-size: 3rem;
+      font-weight: 700; margin-bottom: 30px; line-height: 1.2;
+      background: linear-gradient(135deg, #ffffff 0%, var(--dusty-rose) 100%);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      letter-spacing: 1px;
+    }
+    .open-btn {
+      background: linear-gradient(135deg, var(--rustic-red), var(--crimson));
+      color: white; border: 1px solid rgba(255,255,255,0.25); padding: 18px 46px;
+      font-size: 0.95rem; font-weight: 700; border-radius: 40px;
+      cursor: pointer; box-shadow: 0 12px 35px rgba(113, 10, 20, 0.6);
+      transition: 0.3s; letter-spacing: 1.5px; text-transform: uppercase;
+      animation: pulseOpen 2s infinite;
+    }
+    .open-btn:hover { transform: scale(1.05); box-shadow: 0 16px 42px rgba(143, 60, 69, 0.75); }
+    @keyframes pulseOpen {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.03); box-shadow: 0 15px 40px rgba(143, 60, 69, 0.8); }
+    }
+
+    .mouse-spotlight {
+      position: fixed; top: 0; left: 0; width: 450px; height: 450px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(177, 133, 130, 0.16) 0%, rgba(143, 60, 69, 0.07) 40%, transparent 70%);
+      pointer-events: none; z-index: 1;
+      transform: translate(-50%, -50%);
+      transition: transform 0.12s ease-out;
+    }
+
+    #sakura-container {
+      position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+      pointer-events: none; z-index: 10;
+    }
+    .petal {
+      position: absolute;
+      background: linear-gradient(135deg, rgba(177, 133, 130, 0.55), rgba(143, 60, 69, 0.35));
+      border-radius: 150% 0 150% 0;
+      animation: fall linear infinite;
+    }
+    @keyframes fall {
+      0% { transform: translateY(-10vh) rotate(0deg); opacity: 0; }
+      20% { opacity: 0.6; }
+      100% { transform: translateY(105vh) rotate(360deg); opacity: 0; }
+    }
+
+    .sparkle {
+      position: fixed; pointer-events: none; z-index: 9999;
+      animation: sparkleAnim 0.8s forwards; font-size: 16px;
+    }
+    @keyframes sparkleAnim {
+      0% { transform: scale(0.3) rotate(0deg); opacity: 1; }
+      50% { transform: scale(1.3) rotate(90deg); opacity: 0.9; }
+      100% { transform: scale(0.1) rotate(180deg); opacity: 0; }
+    }
+
+    .floating-heart {
+      position: fixed; pointer-events: none; z-index: 9999;
+      animation: floatHeart 2.5s forwards ease-out; font-size: 26px;
+      filter: drop-shadow(0 4px 10px rgba(177, 133, 130, 0.4));
+    }
+    @keyframes floatHeart {
+      0% { transform: translateY(0) scale(0.6); opacity: 1; }
+      50% { transform: translateY(-130px) scale(1.3) rotate(-15deg); opacity: 0.95; }
+      100% { transform: translateY(-280px) scale(1) rotate(15deg); opacity: 0; }
+    }
+
+    /* CARD CHÍNH - THE EDITORIAL MAGAZINE */
+    .magazine-card {
+      max-width: 480px; width: 100%;
+      background: var(--bg-card);
+      backdrop-filter: blur(28px);
+      -webkit-backdrop-filter: blur(28px);
+      border: 1px solid var(--border-gold);
+      border-radius: 38px;
+      box-shadow: 0 35px 90px rgba(0, 0, 0, 0.85);
+      position: relative;
+      z-index: 2;
+      overflow: hidden;
+    }
+
+    .top-bar {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 22px 30px;
+      border-bottom: 1px solid var(--border-color);
+      font-size: 0.72rem; letter-spacing: 2px; text-transform: uppercase;
+      color: var(--dusty-rose); font-weight: 600;
+    }
+    .live-badge {
+      display: flex; align-items: center; gap: 8px;
+      background: rgba(143, 60, 69, 0.3);
+      padding: 6px 14px; border-radius: 20px;
+      border: 1px solid rgba(177, 133, 130, 0.35);
+    }
+    .live-dot {
+      width: 6px; height: 6px; background: #ff4d6d;
+      border-radius: 50%; animation: pulseDot 1.5s infinite;
+    }
+    @keyframes pulseDot {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.4); opacity: 0.4; }
+    }
+    .rec-time {
+      font-size: 0.7rem; font-weight: 700; color: var(--text-muted);
+      border-left: 1px solid var(--border-color); padding-left: 8px;
+    }
+
+    /* HERO */
+    .hero-section {
+      padding: 42px 28px 30px;
+      text-align: center;
+      position: relative;
+    }
+    .issue-label {
+      font-size: 0.75rem; letter-spacing: 3px; color: var(--text-muted);
+      text-transform: uppercase; margin-bottom: 14px; display: block;
+    }
+    .name-title {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 2.85rem; font-weight: 700;
+      line-height: 1.1; margin-bottom: 18px;
+      background: linear-gradient(135deg, #ffffff 0%, var(--rose-gold) 50%, var(--dusty-rose) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      letter-spacing: 1.5px;
+    }
+    .degree-tag {
+      font-size: 0.9rem; color: var(--text-muted); font-weight: 400;
+      margin-bottom: 30px; line-height: 1.6;
+    }
+    .degree-tag strong { color: var(--rose-gold); font-weight: 600; }
+
+    /* KHUNG CHỨA AVATAR & BONG BÓNG RẢI RÁC XUNG QUANH RÌA */
+    .avatar-interactive-area {
+      position: relative;
+      width: 290px;
+      margin: 10px auto 45px;
+      z-index: 10;
+    }
+
+    .edge-bubble {
+      position: absolute;
+      background: rgba(24, 6, 5, 0.88);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid var(--border-gold);
+      border-radius: 30px;
+      padding: 6px 14px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--rose-gold);
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.75), 0 0 12px rgba(244, 194, 194, 0.25);
+      z-index: 20;
+      pointer-events: none;
+      white-space: nowrap;
+      animation: floatEdgeBubble 4s ease-in-out infinite;
+    }
+
+    .bubble-top-left {
+      top: -12px;
+      left: -15px;
+      transform: rotate(-8deg);
+      animation-delay: 0s;
+    }
+    .bubble-top-right {
+      top: 18px;
+      right: -15px;
+      transform: rotate(10deg);
+      animation-delay: 1.2s;
+    }
+    .bubble-bottom-left {
+      bottom: 25px;
+      left: -18px;
+      transform: rotate(6deg);
+      animation-delay: 0.7s;
+    }
+    .bubble-bottom-right {
+      bottom: -10px;
+      right: -12px;
+      transform: rotate(-6deg);
+      animation-delay: 1.8s;
+    }
+
+    .edge-icon-bubble {
+      position: absolute;
+      width: 34px; height: 34px;
+      background: rgba(45, 7, 13, 0.9);
+      border: 1px solid var(--dusty-rose);
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 0.9rem;
+      box-shadow: 0 6px 15px rgba(0,0,0,0.6);
+      z-index: 15;
+      animation: floatEdgeBubble 3.5s ease-in-out infinite;
+    }
+    .icon-mid-left {
+      top: 45%; left: -22px;
+      animation-delay: 0.5s;
+    }
+    .icon-mid-right {
+      top: 55%; right: -20px;
+      animation-delay: 1.5s;
+    }
+
+    @keyframes floatEdgeBubble {
+      0%, 100% { transform: translateY(0) scale(1) rotate(var(--deg, 0deg)); }
+      50% { transform: translateY(-6px) scale(1.04) rotate(var(--deg, 0deg)); }
+    }
+
+    /* AVATAR — EDITORIAL COVER PORTRAIT */
+    .avatar-wrapper {
+      position: relative;
+      width: 260px; height: 335px;
+      margin: 0 auto;
+      border-radius: 160px 160px 26px 26px;
+      padding: 4px;
+      background: linear-gradient(
+        135deg, 
+        #ffffff 0%, 
+        var(--rose-gold) 25%, 
+        var(--dusty-rose) 50%, 
+        var(--crimson) 75%, 
+        #ffffff 100%
+      );
+      background-size: 300% 300%;
+      animation: luxuryBorderGlow 8s ease infinite;
+      box-shadow: 
+        0 25px 60px rgba(0, 0, 0, 0.8),
+        0 0 30px rgba(177, 133, 130, 0.25);
+      transition: transform 0.5s cubic-bezier(0.25, 1, 0.5, 1), box-shadow 0.5s ease;
+      cursor: pointer;
+    }
+
+    @keyframes luxuryBorderGlow {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    .avatar-wrapper:hover {
+      transform: translateY(-6px) scale(1.02);
+      box-shadow: 
+        0 30px 70px rgba(0, 0, 0, 0.9),
+        0 0 45px rgba(244, 194, 194, 0.45);
+    }
+
+    .avatar-inner {
+      width: 100%; height: 100%;
+      border-radius: 156px 156px 22px 22px;
+      overflow: hidden;
+      background: var(--bg-dark);
+      position: relative;
+      z-index: 1;
+    }
+
+    .avatar-inner img {
+      width: 100%; height: 100%; object-fit: cover;
+      transition: transform 0.7s cubic-bezier(0.25, 1, 0.5, 1), filter 0.5s ease;
+      filter: contrast(1.02) saturate(1.05);
+    }
+
+    .avatar-wrapper:hover .avatar-inner img {
+      transform: scale(1.06);
+      filter: contrast(1.05) saturate(1.1) brightness(1.02);
+    }
+
+    .avatar-inner::after {
+      content: '';
+      position: absolute;
+      top: -50%; left: -150%;
+      width: 80%; height: 200%;
+      background: linear-gradient(
+        90deg,
+        transparent,
+        rgba(255, 255, 255, 0.18),
+        transparent
+      );
+      transform: rotate(35deg);
+      pointer-events: none;
+      animation: magazineShine 5s infinite cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    @keyframes magazineShine {
+      0%, 65% { left: -150%; }
+      100% { left: 150%; }
+    }
+
+    /* INVITATION BOX */
+    .invite-box {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--border-gold);
+      border-radius: 26px;
+      padding: 26px 20px;
+      margin: 0 26px 35px;
+      text-align: center;
+    }
+    .invite-box .to-label {
+      font-size: 0.75rem; letter-spacing: 2px; color: var(--text-muted);
+      text-transform: uppercase; margin-bottom: 8px;
+    }
+    .invite-box .guest-name {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.7rem; color: #fff; font-weight: 700;
+      margin-bottom: 16px;
+    }
+    .invite-box .event-time {
+      font-size: 0.88rem; color: var(--rose-gold);
+      border-top: 1px solid var(--border-color);
+      padding-top: 16px; line-height: 1.8;
+    }
+
+    .calendar-actions {
+      display: flex; justify-content: center;
+      margin-top: 18px;
+    }
+    .btn-cal-add {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border-color);
+      color: var(--rose-gold); font-size: 0.8rem; font-weight: 600;
+      padding: 11px 20px; border-radius: 25px;
+      cursor: pointer; transition: 0.3s;
+      text-decoration: none; display: inline-flex; align-items: center; gap: 8px;
+    }
+    .btn-cal-add:hover { background: rgba(143, 60, 69, 0.3); border-color: var(--dusty-rose); }
+
+    /* LỊCH THÁNG 08/2026 */
+    .calendar-section {
+      padding: 30px 28px;
+      border-top: 1px solid var(--border-color);
+      border-bottom: 1px solid var(--border-color);
+      text-align: center;
+    }
+    .section-header {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.6rem; color: var(--rose-gold);
+      margin-bottom: 20px; text-align: center;
+    }
+    .calendar-title {
+      font-family: 'Cormorant Garamond', serif;
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--text-main); border: 1px solid var(--border-gold);
+      border-bottom: none; border-radius: 20px 20px 0 0;
+      font-size: 1.35rem; letter-spacing: 2px;
+      display: flex; justify-content: space-between;
+      align-items: center; padding: 15px 26px;
+    }
+    .calendar-title span { display: inline-block; width: 48%; text-align: center; font-weight: 700; }
+    .calendar-table {
+      width: 100%; background: rgba(0, 0, 0, 0.35);
+      border: 1px solid var(--border-gold);
+      border-top: none; border-radius: 0 0 20px 20px; padding: 20px 14px 26px;
+    }
+    .calendar-table table { width: 100%; border-collapse: collapse; text-align: center; }
+    .calendar-table th {
+      padding: 10px 0; color: var(--dusty-rose); font-size: 0.8rem;
+      border-bottom: 1px solid var(--border-color); font-weight: 700;
+    }
+    .calendar-table td {
+      padding: 13px 0; font-size: 0.92rem; color: var(--text-muted);
+      width: 14.2857%; vertical-align: middle;
+    }
+    .highlight-day {
+      background: linear-gradient(135deg, var(--rustic-red), var(--crimson));
+      color: white !important; font-weight: 700;
+      border-radius: 50%; width: 38px; height: 38px; display: inline-flex;
+      align-items: center; justify-content: center;
+      box-shadow: 0 0 18px rgba(143, 60, 69, 0.7);
+    }
+
+    /* TIMELINE CHUẨN THÔNG TIN MỚI */
+    .timeline-section {
+      padding: 35px 28px;
+      border-bottom: 1px solid var(--border-color);
+    }
+    .timeline-list {
+      position: relative; padding-left: 20px;
+      border-left: 1px solid var(--border-color);
+      margin-top: 20px;
+    }
+    .tl-node {
+      position: relative; margin-bottom: 25px;
+    }
+    .tl-node:last-child { margin-bottom: 0; }
+    .tl-node::before {
+      content: ''; position: absolute; left: -24px; top: 4px;
+      width: 8px; height: 8px; border-radius: 50%;
+      background: var(--dusty-rose);
+      box-shadow: 0 0 10px var(--dusty-rose);
+    }
+    .tl-time {
+      font-size: 0.75rem; color: var(--rose-gold); font-weight: 600;
+      letter-spacing: 1px; margin-bottom: 4px; display: block;
+    }
+    .tl-title {
+      font-size: 1rem; color: #fff; font-weight: 600; margin-bottom: 4px;
+    }
+    .tl-desc {
+      font-size: 0.84rem; color: var(--text-muted); line-height: 1.5;
+    }
+
+    /* ĐẾM NGƯỢC */
+    .countdown-section {
+      padding: 35px 20px; text-align: center;
+      border-bottom: 1px solid var(--border-color);
+    }
+    .countdown-title {
+      font-size: 0.75rem; font-weight: 600; letter-spacing: 2px;
+      color: var(--text-muted); margin-bottom: 18px; text-transform: uppercase;
+    }
+    .countdown-box { display: flex; justify-content: center; gap: 10px; }
+    .time-item {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--border-color);
+      color: var(--text-main); width: 70px; padding: 14px 5px;
+      border-radius: 16px;
+    }
+    .time-item span {
+      display: block; font-size: 1.5rem; font-weight: 700;
+      line-height: 1; margin-bottom: 6px; color: var(--rose-gold);
+    }
+    .time-item label { font-size: 0.68rem; opacity: 0.8; font-weight: 500; text-transform: uppercase; }
+
+    /* MAP & 2 ẢNH SƠ ĐỒ LỄ TỐT NGHIỆP */
+    .action-section {
+      padding: 35px 28px;
+      text-align: center;
+    }
+    .map-card {
+      border: 1px solid var(--border-color);
+      border-radius: 20px; overflow: hidden;
+      margin-bottom: 20px; height: 210px;
+    }
+    .map-card iframe { width: 100%; height: 100%; border: none; filter: contrast(0.95) saturate(1.1); }
+    
+    .map-images-grid {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 12px;
+      margin: 15px 0 20px;
+    }
+    .map-img-box {
+      border: 1px solid var(--border-color);
+      border-radius: 14px; overflow: hidden;
+      background: rgba(0,0,0,0.4);
+      cursor: pointer; transition: 0.3s;
+    }
+    .map-img-box:hover { border-color: var(--dusty-rose); transform: scale(1.02); }
+    .map-img-box img {
+      width: 100%; height: 110px; object-fit: cover;
+      display: block;
+    }
+    .map-img-caption {
+      font-size: 0.72rem; color: var(--text-muted);
+      padding: 6px 4px; background: rgba(0,0,0,0.6);
+      font-weight: 500;
+    }
+
+    .action-btn-group {
+      display: flex; justify-content: center; gap: 10px;
+      margin: 20px 0 25px; flex-wrap: wrap;
+    }
+    .map-btn {
+      display: inline-flex; align-items: center; justify-content: center;
+      background: linear-gradient(135deg, var(--rustic-red), var(--crimson));
+      color: #fff; padding: 14px 24px; border-radius: 25px;
+      text-decoration: none; font-size: 0.88rem; font-weight: 600;
+      box-shadow: 0 8px 20px rgba(113, 10, 20, 0.35);
+      transition: all 0.3s ease;
+    }
+    .map-btn:hover { transform: translateY(-2px); box-shadow: 0 12px 25px rgba(113, 10, 20, 0.5); }
+
+    .live-heart-btn {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border-color);
+      color: var(--rose-gold); font-size: 1.2rem;
+      width: 46px; height: 46px; border-radius: 50%;
+      cursor: pointer; display: flex; align-items: center; justify-content: center;
+      transition: 0.3s;
+    }
+    .live-heart-btn:hover { transform: scale(1.1); background: rgba(143, 60, 69, 0.25); border-color: var(--dusty-rose); }
+
+    /* GỬI LỜI CHÚC TRANG NHÃ */
+    .form-box {
+      background: rgba(255, 255, 255, 0.02);
+      border: 1px solid var(--border-color);
+      border-radius: 24px; padding: 25px 20px;
+      text-align: left;
+    }
+    .form-group { margin-bottom: 15px; }
+    .form-group label {
+      display: block; font-size: 0.78rem; color: var(--rose-gold);
+      margin-bottom: 8px; font-weight: 600; letter-spacing: 1px;
+      text-transform: uppercase;
+    }
+    .form-control {
+      width: 100%; padding: 14px 16px;
+      background: rgba(0, 0, 0, 0.4);
+      border: 1px solid var(--border-color);
+      border-radius: 14px; color: #fff;
+      font-family: inherit; font-size: 0.92rem;
+      outline: none; transition: 0.3s;
+    }
+    .form-control:focus { border-color: var(--dusty-rose); }
+    textarea.form-control { resize: none; height: 85px; }
+
+    select.form-control { cursor: pointer; }
+    select.form-control option {
+      background: #180605;
+      color: var(--text-main);
+      padding: 10px;
+    }
+
+    .btn-primary {
+      display: inline-block; width: 100%;
+      background: linear-gradient(135deg, var(--rustic-red), var(--crimson));
+      color: #fff; font-weight: 700; font-size: 0.95rem;
+      padding: 15px 28px; border-radius: 20px;
+      text-decoration: none; border: none; cursor: pointer;
+      box-shadow: 0 10px 25px rgba(113, 10, 20, 0.35);
+      transition: 0.3s;
+    }
+    .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 15px 30px rgba(113, 10, 20, 0.5); }
+
+    /* DANH SÁCH LỜI CHÚC */
+    .wishes-list {
+      margin-top: 25px; max-height: 300px; overflow-y: auto;
+      border-top: 1px solid var(--border-color); padding-top: 15px;
+    }
+    .wish-item {
+      padding: 12px 0; border-bottom: 1px solid rgba(255,255,255,0.05);
+      font-size: 0.88rem;
+    }
+    .wish-item:last-child { border-bottom: none; }
+    .wish-item strong { color: var(--rose-gold); display: block; margin-bottom: 4px; font-weight: 600; }
+    .wish-item span { color: var(--text-muted); line-height: 1.5; display: block; }
+    .wish-status {
+      display: inline-block;
+      font-size: 0.72rem; color: #ff8da1;
+      background: rgba(143, 60, 69, 0.25);
+      border: 1px solid rgba(177, 133, 130, 0.3);
+      padding: 2px 8px; border-radius: 10px;
+      margin-top: 4px; font-weight: 500;
+    }
+
+    /* ADMIN CONTROLS */
+    .admin-controls { display: none; margin-top: 8px; gap: 8px; }
+    .admin-controls.show { display: flex; }
+    .btn-admin {
+      border: none; padding: 4px 10px; border-radius: 6px;
+      font-size: 0.72rem; font-weight: 600; cursor: pointer;
+    }
+    .btn-edit { background: rgba(177, 133, 130, 0.2); color: var(--rose-gold); }
+    .btn-delete { background: rgba(113, 10, 20, 0.4); color: #ff8da1; }
+
+    /* FOOTER & TRÁI TIM QUẢN LÝ */
+    .footer-section {
+      padding: 30px 28px 40px;
+      text-align: center;
+      border-top: 1px solid var(--border-color);
+      font-size: 0.82rem; color: var(--text-muted);
+      line-height: 1.8;
+    }
+    .heart-login {
+      background: none; border: none;
+      color: var(--dusty-rose);
+      font-size: 1.2rem; cursor: pointer;
+      margin-top: 15px;
+      transition: 0.3s;
+    }
+    .heart-login:hover { transform: scale(1.2); color: var(--rose-gold); }
+    .heart-login.active { color: #fff; text-shadow: 0 0 10px var(--dusty-rose); }
+    .admin-status {
+      display: block; margin-top: 10px;
+      color: var(--rose-gold); font-size: 0.8rem; font-weight: 600;
+    }
+
+    /* MODAL ĐĂNG NHẬP & MODAL XEM ẢNH */
+    .modal {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.85);
+      backdrop-filter: blur(8px);
+      display: flex; align-items: center; justify-content: center;
+      z-index: 9999;
+    }
+    .modal.hidden { display: none; }
+    .modal-content {
+      background: #1f080c; border: 1px solid var(--border-color);
+      border-radius: 24px; padding: 30px 25px;
+      width: min(360px, calc(100% - 32px));
+      position: relative; text-align: center;
+    }
+    .modal-content h3 {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.6rem; color: var(--rose-gold);
+      margin-bottom: 20px;
+    }
+    .close-modal {
+      position: absolute; top: 15px; right: 20px;
+      border: none; background: none; color: var(--text-muted);
+      font-size: 24px; cursor: pointer;
+    }
+    .error-text { color: #ff5e84; font-size: 0.85rem; margin-top: 10px; }
+
+    /* Modal Phóng to ảnh Sơ đồ */
+    .img-modal-content {
+      max-width: 90vw; max-height: 85vh;
+      border-radius: 16px; overflow: hidden;
+      border: 1px solid var(--border-gold);
+      background: #1f080c; position: relative;
+    }
+    .img-modal-content img {
+      width: 100%; height: auto; max-height: 80vh;
+      display: block;
+    }
+
+    /* MINI PLAYER */
+    .mini-player {
+      position: fixed; bottom: 20px; right: 20px;
+      background: rgba(24, 6, 5, 0.92);
+      backdrop-filter: blur(16px);
+      border: 1px solid var(--border-color);
+      border-radius: 35px;
+      padding: 6px 16px 6px 6px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.7);
+      display: flex; align-items: center; gap: 10px;
+      z-index: 100; cursor: pointer;
+      transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+    .mini-player:hover { transform: scale(1.05); }
+    .vinyl-disc {
+      width: 42px; height: 42px; border-radius: 50%;
+      background: linear-gradient(135deg, var(--rustic-red), var(--crimson));
+      display: flex; align-items: center; justify-content: center;
+      font-size: 16px; color: white;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.4);
+    }
+    .vinyl-disc.spinning { animation: spinDisc 3s linear infinite; }
+    @keyframes spinDisc { 100% { transform: rotate(360deg); } }
+    .track-info { display: flex; flex-direction: column; text-align: left; }
+    .track-title { font-size: 0.78rem; font-weight: 700; color: var(--text-main); line-height: 1.2; }
+    .track-status { font-size: 0.68rem; color: var(--text-muted); display: flex; align-items: center; gap: 4px; }
+    .wave-bar { display: inline-block; width: 2px; height: 8px; background: var(--dusty-rose); border-radius: 2px; }
+    .wave-bar.playing { animation: waveAnim 0.6s infinite alternate ease-in-out; }
+    .wave-bar:nth-child(2) { animation-delay: 0.2s; }
+    .wave-bar:nth-child(3) { animation-delay: 0.4s; }
+    @keyframes waveAnim { 0% { height: 3px; } 100% { height: 12px; } }
+  </style>
+</head>
+<body>
+
+  <!-- MÀN HÌNH CHÀO MỞ THIỆP -->
+  <div id="welcome-curtain">
+    <div class="curtain-badge">🎓 Multimedia Graduation 🎓</div>
+    <h1 class="curtain-title">Lễ Tốt Nghiệp<br>của Trà My</h1>
+    <p style="margin-bottom: 30px; opacity: 0.8; font-size: 0.95rem; color: var(--text-muted);">Bạn có một bức thư mời đặc biệt!</p>
+    <button class="open-btn" onclick="openCurtain()">🌸 MỞ THIỆP MỜI NGAY 🌸</button>
+  </div>
+
+  <div class="mouse-spotlight" id="spotlight"></div>
+  <div id="sakura-container"></div>
+
+  <!-- Multimedia Music Player -->
+  <div class="mini-player" onclick="toggleMusic()" title="Bật / Tắt nhạc">
+    <div class="vinyl-disc" id="disc-icon">🎵</div>
+    <div class="track-info">
+      <span class="track-title">Đủ Nắng Hoa Sẽ Nở 🌸</span>
+      <span class="track-status" id="player-status">
+        <span class="wave-bar" id="w1"></span>
+        <span class="wave-bar" id="w2"></span>
+        <span class="wave-bar" id="w3"></span>
+        Chạm phát nhạc
+      </span>
+    </div>
+  </div>
+
+  <!-- Bài hát "dunanghoaseno.mp3" -->
+  <audio id="bg-music" loop preload="auto">
+    <source src="dunanghoaseno.mp3" type="audio/mpeg">
+  </audio>
+
+  <!-- CARD CHÍNH - EDITORIAL E-MAGAZINE -->
+  <div class="magazine-card">
+    
+    <!-- TOP BAR -->
+    <div class="top-bar">
+      <span>GRADUATION ISSUE 2026</span>
+      <div class="live-badge">
+        <span class="live-dot"></span>
+        <span>MULTIMEDIA</span>
+        <span class="rec-time" id="live-timer">00:00:00</span>
+      </div>
+    </div>
+
+    <!-- HERO COVER -->
+    <div class="hero-section">
+      <span class="issue-label">The Graduation Invitation of</span>
+      <h1 class="name-title">PHẠM NGUYỄN<br>TRÀ MY</h1>
+      <p class="degree-tag">
+        Cử nhân <strong>Truyền thông Đa phương tiện</strong><br>
+        Bachelor of Multimedia Communications
+      </p>
+
+      <!-- KHUNG INTERACTIVE AVATAR VỚI CÁC BONG BÓNG TRANG TRÍ RÌA -->
+      <div class="avatar-interactive-area">
+        <!-- Các bong bóng chữ & huy hiệu rải rác xung quanh -->
+        <div class="edge-bubble bubble-top-left">✨ GRADUATION ✨</div>
+        <div class="edge-bubble bubble-top-right">🎓 '26</div>
+        <div class="edge-bubble bubble-bottom-left">🌸 MULTIMEDIA 💕</div>
+        <div class="edge-bubble bubble-bottom-right">🏆 CLASS OF 2026</div>
+
+        <!-- Các bong bóng icon nhỏ xen kẽ bên hông -->
+        <div class="edge-icon-bubble icon-mid-left">🌸</div>
+        <div class="edge-icon-bubble icon-mid-right">✨</div>
+
+        <div class="avatar-wrapper">
+          <div class="avatar-inner">
+            <img src="avata.jpg" alt="Trà My Portrait">
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- INVITATION BOX -->
+    <div class="invite-box">
+      <div class="to-label">Trân trọng kính mời</div>
+      <div class="guest-name">💕 Người Thương 💕</div>
+      <div class="event-time">
+        <strong>15:00 - 16:30 | Thứ Bảy, 08/08/2026</strong><br>
+        Toà B-C — Trường Đại học Văn Lang<br>
+        69/68 Đ. Đặng Thuỳ Trâm, An Nhơn, Hồ Chí Minh 70000
+        
+        <div class="calendar-actions">
+          <a href="https://calendar.google.com/calendar/render?action=TEMPLATE&text=L%E1%BB%85+T%E1%BB%91t+Nghi%E1%BB%87p+Tr%C3%A0+My+%F0%9F%8E%93&dates=20260808T080000Z/20260808T090000Z&details=L%E1%BB%85+t%E1%BB%91t+nghi%E1%BB%87p+ng%C3%A0nh+Truy%E1%BB%81n+th%C3%B4ng+%C4%90a+ph%C6%B0%C6%A1ng+ti%E1%BB%87n+c%E1%BB%A7a+Ph%E1%BA%A1m+Nguy%E1%BB%85n+Tr%C3%A0+My&location=69%2F68+%C4%90.+%C4%90%E1%BA%B7ng+Thu%E1%BB%B3+Tr%C3%A2m%2C+An+Nh%C6%A1n%2C+H%E1%BB%93+Ch%C3%AD+Minh+70000" target="_blank" class="btn-cal-add">
+            📅 Thêm vào Google Calendar
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <!-- LỊCH THÁNG 08/2026 -->
+    <div class="calendar-section">
+      <h3 class="section-header">Save The Date</h3>
+      <div class="calendar-title">
+        <span>THÁNG 08</span>
+        <span>2026</span>
+      </div>
+      <div class="calendar-table">
+        <table>
+          <thead>
+            <tr>
+              <th>T2</th><th>T3</th><th>T4</th><th>T5</th><th>T6</th><th>T7</th><th>CN</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>1</td><td>2</td></tr>
+            <tr><td>3</td><td>4</td><td>5</td><td>6</td><td>7</td><td><span class="highlight-day">8</span></td><td>9</td></tr>
+            <tr><td>10</td><td>11</td><td>12</td><td>13</td><td>14</td><td>15</td><td>16</td></tr>
+            <tr><td>17</td><td>18</td><td>19</td><td>20</td><td>21</td><td>22</td><td>23</td></tr>
+            <tr><td>24</td><td>25</td><td>26</td><td>27</td><td>28</td><td>29</td><td>30</td></tr>
+            <tr><td>31</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- LỊCH TRÌNH BUỔI LỄ -->
+    <div class="timeline-section">
+      <h3 class="section-header">Event Schedule</h3>
+      <div class="timeline-list">
+        <div class="tl-node">
+          <span class="tl-time">14:00 – 15:00</span>
+          <div class="tl-title">Nghi Thức Trao Bằng 🎓</div>
+          <div class="tl-desc">Lễ vinh danh Cử nhân ngành Truyền thông Đa phương tiện tại Hội trường lớn.</div>
+        </div>
+        <div class="tl-node">
+          <span class="tl-time">15:00 – 16:30</span>
+          <div class="tl-title">Check-in & Chụp ảnh 📸</div>
+          <div class="tl-desc">Đón khách và chụp hình check-in cùng Trà My.</div>
+        </div>
+        <div class="tl-node">
+          <span class="tl-time">16:30 – 22:00</span>
+          <div class="tl-title">Partyy 🎉🍾</div>
+          <div class="tl-desc">Đi ăn chơi thoaiii!!!</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ĐẾM NGƯỢC -->
+    <div class="countdown-section">
+      <div class="countdown-title">Cùng đếm ngược thời gian</div>
+      <div class="countdown-box">
+        <div class="time-item"><span id="days">00</span><label>Ngày</label></div>
+        <div class="time-item"><span id="hours">00</span><label>Giờ</label></div>
+        <div class="time-item"><span id="minutes">00</span><label>Phút</label></div>
+        <div class="time-item"><span id="seconds">00</span><label>Giây</label></div>
+      </div>
+    </div>
+
+    <!-- MAP & 2 ẢNH SƠ ĐỒ LỄ TỐT NGHIỆP H1, H2 -->
+    <div class="action-section">
+      <div class="map-card">
+        <iframe src="https://maps.google.com/maps?q=69/68+%C4%90.+%C4%90%E1%BA%B7ng+Thu%E1%BB%B3+Tr%C3%A2m,+An+Nh%C6%A1n,+H%E1%BB%93+Ch%C3%AD+Minh+70000&t=&z=16&ie=UTF8&iwloc=&output=embed" allowfullscreen="" loading="lazy"></iframe>
+      </div>
+
+      <div class="map-images-grid">
+        <div class="map-img-box" onclick="openImageModal('h1.jpg')">
+          <img src="h1.jpg" alt="Sơ đồ tổng thể Văn Lang">
+          <div class="map-img-caption">🔍 Sơ đồ Lễ Tốt nghiệp (1)</div>
+        </div>
+        <div class="map-img-box" onclick="openImageModal('h2.jpg')">
+          <img src="h2.jpg" alt="Sơ đồ lối vào & cổng">
+          <div class="map-img-caption">🔍 Lối di chuyển cổng (2)</div>
+        </div>
+      </div>
+      
+      <div class="action-btn-group">
+        <a href="https://maps.google.com/maps?q=69/68+%C4%90.+%C4%90%E1%BA%B7ng+Thu%E1%BB%B3+Tr%C3%A2m,+An+Nh%C6%A1n,+H%E1%BB%93+Ch%C3%AD+Minh+70000" target="_blank" class="map-btn">📍 Xem Google Map</a>
+        <button class="live-heart-btn" onclick="spawnFloatingHeart()" title="Thả tim chúc mừng!">💖</button>
+        <button class="live-heart-btn" onclick="tossTheCap()" title="Tung nón chúc mừng!">🎓</button>
+        <button class="live-heart-btn" onclick="fireworkShow()" title="Bắn pháo hoa chúc mừng!">🎆</button>
+      </div>
+
+      <!-- FORM GỬI LỜI CHÚC & XÁC NHẬN THAM DỰ -->
+      <div class="form-box">
+        <div class="form-group">
+          <label>Tên của bạn là gì nè?</label>
+          <input type="text" id="guest-name" class="form-control" placeholder="VD: Gia Bảo...">
+        </div>
+        <div class="form-group">
+          <label>Xác nhận tham dự</label>
+          <select id="guest-status" class="form-control">
+            <option value="💖 Mình chắc chắn sẽ đến!">💖 Mình chắc chắn sẽ đến!</option>
+            <option value="🌸 Tiếc quá, mình không đến được">🌸 Tiếc quá, mình không đến được</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Lời chúc tới Trà My</label>
+          <textarea id="guest-wish" class="form-control" placeholder="Chúc bạn tốt nghiệp rực rỡ..."></textarea>
+        </div>
+        <button class="btn-primary" style="margin-bottom: 0;" onclick="addWish()">Gửi Lời Chúc 🌸</button>
+
+        <div class="wishes-list" id="wishes-list"></div>
+      </div>
+    </div>
+
+    <!-- FOOTER & TRÁI TIM QUẢN LÝ -->
+    <div class="footer-section">
+      <p>
+        "Ngày tốt nghiệp sẽ trọn vẹn hơn khi có sự hiện diện của những người yêu quý. My rất mong được gặp mọi người để cùng lưu giữ những kỷ niệm đẹp trong cột mốc đáng nhớ này! 💕"
+      </p>
+      <button class="heart-login" id="admin-login-btn" onclick="openLoginModal()" title="Quản lý lời chúc">❤</button>
+      <span id="admin-status" class="admin-status"></span>
+    </div>
+
+  </div>
+
+  <!-- MODAL ĐĂNG NHẬP -->
+  <div id="login-modal" class="modal hidden">
+    <div class="modal-content">
+      <button class="close-modal" onclick="closeLoginModal()">×</button>
+      <h3>Quản Lý Lời Chúc</h3>
+      <input id="admin-username" type="text" class="form-control" placeholder="Tên đăng nhập" style="margin-bottom: 12px;">
+      <input id="admin-password" type="password" class="form-control" placeholder="Mật khẩu" style="margin-bottom: 18px;">
+      <button class="btn-primary" style="margin-bottom: 0;" onclick="adminLogin()">Đăng Nhập</button>
+      <p id="login-error" class="error-text"></p>
+    </div>
+  </div>
+
+  <!-- MODAL XEM ẢNH PHÓNG TO -->
+  <div id="image-modal" class="modal hidden" onclick="closeImageModal()">
+    <div class="img-modal-content">
+      <img id="enlarged-img" src="" alt="Sơ đồ phóng to">
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // CẤU HÌNH SUPABASE (Đã gắn chính xác URL & Key của bạn)
+    // =========================================================================
+    const SUPABASE_URL = "https://knipwxgyigcsjgqdpwmc.supabase.co"; 
+    const SUPABASE_ANON_KEY = "sb_publishable_Ovb_iU_7WYD7cGNAn1FslA_C9PmjMIT";
+    
+    let supabaseClient = null;
+    try {
+      if (SUPABASE_URL && SUPABASE_URL.startsWith("http") && window.supabase) {
+        supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+      }
+    } catch (err) {
+      console.warn("Chuyển về LocalStorage do lỗi khởi tạo Supabase:", err);
+      supabaseClient = null;
+    }
+
+    // 1. MỞ THIỆP & TỰ ĐỘNG PHÁT NHẠC
+    function openCurtain() {
+      const curtain = document.getElementById('welcome-curtain');
+      if (curtain) {
+        curtain.classList.add('opened');
+      }
+      
+      if (typeof confetti === "function") {
+        confetti({
+          particleCount: 150,
+          spread: 90,
+          origin: { y: 0.6 },
+          colors: ['#B18582', '#8F3C45', '#f4c2c2', '#ffffff']
+        });
+      }
+
+      if (typeof toggleMusic === "function" && !isPlaying) {
+        toggleMusic();
+      }
+    }
+
+    // 2. SPOTLIGHT THEO CHUỘT
+    const spotlight = document.getElementById('spotlight');
+    window.addEventListener('mousemove', (e) => {
+      if (spotlight) {
+        spotlight.style.left = `${e.clientX}px`;
+        spotlight.style.top = `${e.clientY}px`;
+        createSparkle(e);
+      }
+    });
+
+    function createSparkle(e) {
+      if (Math.random() > 0.3) return;
+      const sparkle = document.createElement('div');
+      sparkle.classList.add('sparkle');
+      sparkle.innerHTML = ['✨', '🌸', '💖', '⭐'][Math.floor(Math.random() * 4)];
+      sparkle.style.left = `${e.clientX - 10}px`;
+      sparkle.style.top = `${e.clientY - 10}px`;
+      document.body.appendChild(sparkle);
+      setTimeout(() => sparkle.remove(), 800);
+    }
+
+    // 3. HOA ANH ĐÀO RƠI
+    function createPetals() {
+      const container = document.getElementById('sakura-container');
+      if (!container) return;
+      for (let i = 0; i < 22; i++) {
+        const petal = document.createElement('div');
+        petal.classList.add('petal');
+        const size = Math.random() * 9 + 6;
+        petal.style.width = `${size}px`;
+        petal.style.height = `${size * 1.3}px`;
+        petal.style.left = `${Math.random() * 100}vw`;
+        petal.style.animationDuration = `${Math.random() * 5 + 6}s`;
+        petal.style.animationDelay = `${Math.random() * 5}s`;
+        container.appendChild(petal);
+      }
+    }
+    createPetals();
+
+    // 4. THẢ TIM & TUNG NÓN & BẮN PHÁO HOA
+    function spawnFloatingHeart() {
+      const icons = ['💖', '💕', '🌸', '✨', '🔥', '🎉'];
+      for (let i = 0; i < 4; i++) {
+        setTimeout(() => {
+          const heart = document.createElement('div');
+          heart.classList.add('floating-heart');
+          heart.innerHTML = icons[Math.floor(Math.random() * icons.length)];
+          heart.style.left = `${50 + (Math.random() * 50 - 25)}vw`;
+          heart.style.bottom = '80px';
+          document.body.appendChild(heart);
+          setTimeout(() => heart.remove(), 2500);
+        }, i * 140);
+      }
+    }
+
+    function tossTheCap() {
+      for (let i = 0; i < 5; i++) {
+        setTimeout(() => {
+          const cap = document.createElement('div');
+          cap.classList.add('floating-heart');
+          cap.innerHTML = '🎓';
+          cap.style.left = `${50 + (Math.random() * 60 - 30)}vw`;
+          cap.style.bottom = '80px';
+          document.body.appendChild(cap);
+          setTimeout(() => cap.remove(), 2500);
+        }, i * 120);
+      }
+    }
+
+    function fireworkShow() {
+      if (typeof confetti === "function") {
+        const duration = 2 * 1000;
+        const end = Date.now() + duration;
+
+        (function frame() {
+          confetti({
+            particleCount: 5, angle: 60, spread: 55, origin: { x: 0 },
+            colors: ['#B18582', '#8F3C45', '#ffffff']
+          });
+          confetti({
+            particleCount: 5, angle: 120, spread: 55, origin: { x: 1 },
+            colors: ['#B18582', '#8F3C45', '#ffffff']
+          });
+
+          if (Date.now() < end) {
+            requestAnimationFrame(frame);
+          }
+        }());
+      }
+    }
+
+    // 5. ĐỒNG HỒ ĐẾM NGƯỢC ĐẾN 15:00 08/08/2026
+    const eventDate = new Date("2026-08-08T15:00:00").getTime();
+    let secCount = 0;
+    function updateCountdown() {
+      const now = new Date().getTime();
+      const distance = eventDate - now;
+      if (distance > 0) {
+        document.getElementById("days").innerText = Math.floor(distance / (1000 * 60 * 60 * 24)).toString().padStart(2, '0');
+        document.getElementById("hours").innerText = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60)).toString().padStart(2, '0');
+        document.getElementById("minutes").innerText = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60)).toString().padStart(2, '0');
+        document.getElementById("seconds").innerText = Math.floor((distance % (1000 * 60)) / 1000).toString().padStart(2, '0');
+      }
+
+      secCount++;
+      const hrs = Math.floor(secCount / 3600).toString().padStart(2, '0');
+      const mins = Math.floor((secCount % 3600) / 60).toString().padStart(2, '0');
+      const secs = (secCount % 60).toString().padStart(2, '0');
+      const timerEl = document.getElementById("live-timer");
+      if (timerEl) timerEl.innerText = `${hrs}:${mins}:${secs}`;
+    }
+    setInterval(updateCountdown, 1000);
+    updateCountdown();
+
+    // 6. MỞ ẢNH SƠ ĐỒ PHÓNG TO
+    function openImageModal(imgSrc) {
+      document.getElementById('enlarged-img').src = imgSrc;
+      document.getElementById('image-modal').classList.remove('hidden');
+    }
+
+    function closeImageModal() {
+      document.getElementById('image-modal').classList.add('hidden');
+    }
+
+    // 7. MULTIMEDIA MUSIC PLAYER
+    const music = document.getElementById('bg-music');
+    const discIcon = document.getElementById('disc-icon');
+    const playerStatus = document.getElementById('player-status');
+    const waves = [document.getElementById('w1'), document.getElementById('w2'), document.getElementById('w3')];
+    let isPlaying = false;
+
+    function toggleMusic() {
+      if (!music) return;
+      if (isPlaying) {
+        music.pause();
+        if (discIcon) {
+          discIcon.classList.remove('spinning');
+          discIcon.innerText = '🔇';
+        }
+        if (playerStatus) playerStatus.innerHTML = 'Đã tạm dừng';
+        waves.forEach(w => w?.classList.remove('playing'));
+        isPlaying = false;
+      } else {
+        music.play().then(() => {
+          if (discIcon) {
+            discIcon.classList.add('spinning');
+            discIcon.innerText = '🎵';
+          }
+          if (playerStatus) {
+            playerStatus.innerHTML = `
+              <span class="wave-bar playing"></span>
+              <span class="wave-bar playing"></span>
+              <span class="wave-bar playing"></span>
+              Đang phát...
+            `;
+          }
+          isPlaying = true;
+        }).catch((error) => {
+          console.warn("Trình duyệt chặn autoplay, cần tương tác lại: ", error);
+          if (discIcon) discIcon.innerText = '🔇';
+          if (playerStatus) playerStatus.innerHTML = 'Chạm để phát nhạc';
+          isPlaying = false;
+        });
+      }
+    }
+
+    // =========================================================================
+    // 8. HỆ THỐNG LỜI CHÚC TRÊN SUPABASE
+    // =========================================================================
+    const LOCAL_WISHES_KEY = 'traMyWishes_august2026';
+    let isAdmin = false;
+    let wishesList = [];
+
+    const defaultWishes = [
+      { id: 1, name: "An Thiên", status: "💖 Mình chắc chắn sẽ đến!", wish: "Chúc Trà My tốt nghiệp rực rỡ, làm chủ deadline & truyền thông đa phương tiện nha! 🌸" },
+      { id: 2, name: "Minh Thái", status: "💖 Mình chắc chắn sẽ đến!", wish: "Xinh đẹp tài giỏi! Hẹn gặp Trà My hôm làm lễ nhaaa 💕" }
+    ];
+
+    async function fetchWishes() {
+      if (supabaseClient) {
+        try {
+          const { data, error } = await supabaseClient
+            .from('wishes')
+            .select('*')
+            .order('id', { ascending: true });
+          if (!error && data) {
+            wishesList = data.length > 0 ? data : defaultWishes;
+          } else {
+            wishesList = defaultWishes;
+          }
+        } catch(e) {
+          wishesList = defaultWishes;
+        }
+      } else {
+        try {
+          const localData = localStorage.getItem(LOCAL_WISHES_KEY);
+          wishesList = localData ? JSON.parse(localData) : defaultWishes;
+        } catch (e) {
+          wishesList = defaultWishes;
+        }
+      }
+      renderWishes();
+    }
+
+    function renderWishes() {
+      const list = document.getElementById("wishes-list");
+      if (!list) return;
+      list.innerHTML = "";
+
+      wishesList.slice().reverse().forEach((item) => {
+        const div = document.createElement("div");
+        div.className = "wish-item";
+        div.innerHTML = `
+          <strong>${item.name}</strong>
+          ${item.status ? `<div class="wish-status">${item.status}</div>` : ''}
+          <span style="margin-top: 6px;">${item.wish}</span>
+          <div class="admin-controls ${isAdmin ? 'show' : ''}">
+            <button class="btn-admin btn-edit" onclick="editWish(${item.id})">Sửa</button>
+            <button class="btn-admin btn-delete" onclick="deleteWish(${item.id})">Xóa</button>
+          </div>
+        `;
+        list.appendChild(div);
+      });
+    }
+
+    function updateAdminStatus() {
+      const status = document.getElementById('admin-status');
+      const btn = document.getElementById('admin-login-btn');
+      if (isAdmin) {
+        if (status) status.innerText = 'Chế độ quản lý (Trà My)';
+        if (btn) btn.classList.add('active');
+      } else {
+        if (status) status.innerText = '';
+        if (btn) btn.classList.remove('active');
+      }
+      renderWishes();
+    }
+
+    function openLoginModal() {
+      if (isAdmin) {
+        if (confirm("Bạn muốn đăng xuất?")) {
+          isAdmin = false;
+          updateAdminStatus();
+        }
+        return;
+      }
+      document.getElementById('login-modal').classList.remove('hidden');
+    }
+
+    function closeLoginModal() {
+      document.getElementById('login-modal').classList.add('hidden');
+      document.getElementById('login-error').innerText = '';
+    }
+
+    function adminLogin() {
+      const u = document.getElementById('admin-username').value.trim();
+      const p = document.getElementById('admin-password').value.trim();
+      if (u === 'TraMy' && p === 'tramy') {
+        isAdmin = true;
+        updateAdminStatus();
+        closeLoginModal();
+      } else {
+        document.getElementById('login-error').innerText = 'Thông tin đăng nhập chưa đúng.';
+      }
+    }
+
+    async function addWish() {
+      const nameEl = document.getElementById("guest-name");
+      const statusEl = document.getElementById("guest-status");
+      const wishEl = document.getElementById("guest-wish");
+      
+      const name = nameEl.value.trim();
+      const status = statusEl ? statusEl.value : "💖 Mình chắc chắn sẽ đến!";
+      const wish = wishEl.value.trim();
+
+      if (!name || !wish) {
+        alert("Bạn nhớ nhập tên và lời chúc trước khi gửi nhé! 💕");
+        return;
+      }
+
+      if (typeof confetti === "function") {
+        confetti({
+          particleCount: 80, spread: 70, origin: { y: 0.7 },
+          colors: ['#B18582', '#8F3C45', '#ffffff']
+        });
+      }
+
+      if (supabaseClient) {
+        try {
+          await supabaseClient.from('wishes').insert([{ name, status, wish }]);
+        } catch(e) {
+          wishesList.push({ id: Date.now(), name, status, wish });
+          localStorage.setItem(LOCAL_WISHES_KEY, JSON.stringify(wishesList));
+          renderWishes();
+        }
+      } else {
+        wishesList.push({ id: Date.now(), name, status, wish });
+        localStorage.setItem(LOCAL_WISHES_KEY, JSON.stringify(wishesList));
+        renderWishes();
+      }
+
+      nameEl.value = "";
+      wishEl.value = "";
+    }
+
+    async function deleteWish(id) {
+      if (!confirm("Xóa lời chúc này?")) return;
+      if (supabaseClient) {
+        await supabaseClient.from('wishes').delete().eq('id', id);
+      } else {
+        wishesList = wishesList.filter(item => item.id !== id);
+        localStorage.setItem(LOCAL_WISHES_KEY, JSON.stringify(wishesList));
+        renderWishes();
+      }
+    }
+
+    async function editWish(id) {
+      const target = wishesList.find(item => item.id === id);
+      if (!target) return;
+      const newWish = prompt("Sửa lời chúc:", target.wish);
+      if (newWish !== null && newWish.trim() !== "") {
+        if (supabaseClient) {
+          await supabaseClient.from('wishes').update({ wish: newWish.trim() }).eq('id', id);
+        } else {
+          target.wish = newWish.trim();
+          localStorage.setItem(LOCAL_WISHES_KEY, JSON.stringify(wishesList));
+          renderWishes();
+        }
+      }
+    }
+
+    try {
+      if (supabaseClient) {
+        supabaseClient
+          .channel('wishes-realtime')
+          .on('postgres_changes', { event: '*', schema: 'public', table: 'wishes' }, () => {
+            fetchWishes();
+          })
+          .subscribe();
+      }
+    } catch(e) {}
+
+    fetchWishes();
+  </script>
+</body>
+</html>
